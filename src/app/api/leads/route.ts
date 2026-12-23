@@ -51,17 +51,8 @@ export async function POST(req: Request) {
           const reason = !mp?.isActive
             ? `Mandatory Provider ${mId} is inactive`
             : `Mandatory Provider ${mId} exhausted monthly quota (${mp.monthlyQuota})`;
-
           const pendingLead = await tx.lead.create({
-            data: {
-              customerName,
-              mobileNumber,
-              city,
-              serviceId: sId,
-              description,
-              status: 'PENDING',
-              pendingReason: reason,
-            },
+            data: { customerName, mobileNumber, city, serviceId: sId, description, status: 'PENDING', pendingReason: reason },
           });
           return { lead: pendingLead, assignedProviders: [], status: 'PENDING', reason };
         }
@@ -75,15 +66,7 @@ export async function POST(req: Request) {
       if (eligiblePool.length < neededFromPool) {
         const reason = `Insufficient eligible providers in rotation pool (needed ${neededFromPool}, available ${eligiblePool.length})`;
         const pendingLead = await tx.lead.create({
-          data: {
-            customerName,
-            mobileNumber,
-            city,
-            serviceId: sId,
-            description,
-            status: 'PENDING',
-            pendingReason: reason,
-          },
+          data: { customerName, mobileNumber, city, serviceId: sId, description, status: 'PENDING', pendingReason: reason },
         });
         return { lead: pendingLead, assignedProviders: [], status: 'PENDING', reason };
       }
@@ -92,20 +75,12 @@ export async function POST(req: Request) {
       const finalProviderIds = [...mandatoryIds, ...selectedPoolIds];
 
       const lead = await tx.lead.create({
-        data: {
-          customerName,
-          mobileNumber,
-          city,
-          serviceId: sId,
-          description,
-          status: 'ALLOCATED',
-        },
+        data: { customerName, mobileNumber, city, serviceId: sId, description, status: 'ALLOCATED' },
       });
 
       for (let i = 0; i < finalProviderIds.length; i++) {
         const pid = finalProviderIds[i];
         const isNotifFailed = Boolean(simulateNotificationFail && i === finalProviderIds.length - 1);
-
         await tx.leadAssignment.create({
           data: {
             leadId: lead.id,
@@ -114,18 +89,14 @@ export async function POST(req: Request) {
             failureReason: isNotifFailed ? 'SMTP Gateway Timeout (Simulated)' : null,
           },
         });
-
         await tx.provider.update({
           where: { id: pid },
-          data: {
-            leadsReceived: { increment: 1 },
-            lastAssignedAt: new Date(),
-          },
+          data: { leadsReceived: { increment: 1 }, lastAssignedAt: new Date() },
         });
       }
 
       return { lead, assignedProviders: finalProviderIds, status: 'ALLOCATED' };
-    });
+    }, { maxWait: 15000, timeout: 30000 });
 
     return NextResponse.json(result, { status: 201 });
   } catch (err: unknown) {
