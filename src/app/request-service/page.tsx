@@ -44,7 +44,7 @@ export default function RequestServicePage() {
           <Link href="/dashboard" className="text-blue-600 text-sm">Dashboard</Link>
         </div>
         {error && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded">{error}</div>}
-        {result && <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 rounded">Enquiry Submitted Successfully! Status: {result.status}</div>}
+        {result && <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 rounded">Enquiry Submitted Successfully! Status: {result.status} {result.reason ? `- ${result.reason}` : ''} {result.assignedProviders ? `Providers: ${result.assignedProviders.join(', ')}` : ''}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <input required value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Customer Name" className="w-full px-3 py-2 border rounded-lg" />
           <input required pattern="[0-9]{10}" value={mobileNumber} onChange={e=>setMobileNumber(e.target.value)} placeholder="10-digit Mobile Number" className="w-full px-3 py-2 border rounded-lg" />
