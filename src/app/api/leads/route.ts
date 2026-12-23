@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     }
 
     const sId = Number(serviceId);
-    if (!new Array(1, 2, 3).includes(sId)) {
+    if (![1, 2, 3].includes(sId)) {
       return NextResponse.json({ error: 'Invalid service selected.' }, { status: 400 });
     }
 
@@ -35,14 +35,14 @@ export async function POST(req: Request) {
       let poolIds: number[] = [];
 
       if (sId === 1) {
-        mandatoryIds = new Array(1);
-        poolIds = new Array(2, 3, 4);
+        mandatoryIds = [1];
+        poolIds = [2, 3, 4];
       } else if (sId === 2) {
-        mandatoryIds = new Array(5);
-        poolIds = new Array(6, 7, 8);
+        mandatoryIds = [5];
+        poolIds = [6, 7, 8];
       } else if (sId === 3) {
-        mandatoryIds = new Array(1, 4);
-        poolIds = new Array(2, 3, 5, 6, 7, 8);
+        mandatoryIds = [1, 4];
+        poolIds = [2, 3, 5, 6, 7, 8];
       }
 
       for (const mId of mandatoryIds) {
