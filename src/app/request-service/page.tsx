@@ -1,41 +1,60 @@
+'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-export default function HomePage() {
+export default function RequestServicePage() {
+  const [services, setServices] = useState<any[]>([]);
+  const [customerName, setCustomerName] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [city, setCity] = useState('');
+  const [serviceId, setServiceId] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetch('/api/services').then(r => r.json()).then(data => {
+      const list = Array.isArray(data) ? data : data.services || [];
+      setServices(list);
+      if (list.length) setServiceId(list[0].id);
+    }).catch(() => setServices([{id:1,name:'Service 1'},{id:2,name:'Service 2'},{id:3,name:'Service 3'}]));
+  }, []);
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault(); setLoading(true); setError(''); setResult(null);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({customerName, mobileNumber, city, serviceId: Number(serviceId)})
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || 'Failed to submit');
+      else { setResult(data); setCustomerName(''); setMobileNumber(''); setCity(''); }
+    } catch { setError('Network error'); }
+    setLoading(false);
+  };
+
   return (
-    <main className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6">
-      <div className="max-w-2xl w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
-        <span className="inline-block px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full mb-4">
-          Book My Packers • Technical Assessment
-        </span>
-        <h1 className="text-3xl font-bold text-slate-900 mb-3">
-          Prowider – Lead Generation & Automatic Distribution System
-        </h1>
-        <p className="text-slate-600 mb-8">
-          Automated 3-provider lead routing with PostgreSQL row-level locking, duplicate prevention, real-time dashboard updates, and HMAC-secured payment webhooks.
-        </p>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <Link
-            href="/request-service"
-            className="p-4 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
-          >
-            Customer Enquiry Form
-            <span className="block text-xs font-normal text-blue-100 mt-1">/request-service</span>
-          </Link>
-          <Link
-            href="/dashboard"
-            className="p-4 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition"
-          >
-            Provider Dashboard
-            <span className="block text-xs font-normal text-slate-300 mt-1">/dashboard (Live)</span>
-          </Link>
-          <Link
-            href="/test-tools"
-            className="p-4 rounded-xl border-2 border-slate-300 text-slate-800 font-semibold hover:bg-slate-100 transition"
-          >
-            Admin Test Tools
-            <span className="block text-xs font-normal text-slate-500 mt-1">/test-tools</span>
-          </Link>
+    <main className="min-h-screen bg-slate-50 py-10 px-4">
+      <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-sm border p-6">
+        <div className="flex justify-between mb-6">
+          <h1 className="text-2xl font-bold">Request a Service</h1>
+          <Link href="/dashboard" className="text-blue-600 text-sm">Dashboard</Link>
         </div>
+        {error && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded">{error}</div>}
+        {result && <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 rounded">Enquiry Submitted Successfully!</div>}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input required value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Customer Name" className="w-full px-3 py-2 border rounded-lg" />
+          <input required pattern="[0-9]{10}" value={mobileNumber} onChange={e=>setMobileNumber(e.target.value)} placeholder="10-digit Mobile Number" className="w-full px-3 py-2 border rounded-lg" />
+          <input required value={city} onChange={e=>setCity(e.target.value)} placeholder="City" className="w-full px-3 py-2 border rounded-lg" />
+          <select value={serviceId} onChange={e=>setServiceId(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg bg-white">
+            {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <button disabled={loading} className="w-full py-2.5 bg-blue-600 text-white font-semibold rounded-lg">
+            {loading ? 'Submitting...' : 'Submit Service Enquiry'}
+          </button>
+        </form>
       </div>
     </main>
   );
