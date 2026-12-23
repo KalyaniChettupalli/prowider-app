@@ -52,7 +52,7 @@ export default function RequestServicePage() {
           <select value={serviceId} onChange={e=>setServiceId(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg bg-white">
             {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
-          <textarea required value={description} onChange={e=>setDescription(e.target.value)} placeholder="Description - em pani kavalo rayi" className="w-full px-3 py-2 border rounded-lg" rows={3} />
+          <textarea required value={description} onChange={e=>setDescription(e.target.value)} placeholder="Description - What service do you need?" className="w-full px-3 py-2 border rounded-lg" rows={3} />
           <button disabled={loading} className="w-full py-2.5 bg-blue-600 text-white font-semibold rounded-lg">
             {loading ? 'Submitting...' : 'Submit Service Enquiry'}
           </button>
