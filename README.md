@@ -79,4 +79,8 @@ A full-stack lead generation, automated routing, real-time dashboard, and webhoo
 | `POST` | `/api/subscribe` | Create a `PENDING` subscription payment record for a provider |
 | `POST` | `/api/webhook/payment-success` | HMAC-verified payment gateway webhook to activate subscription and reset quota to 10 |
 | `POST` | `/api/test-tools` | Admin-protected endpoint (`x-admin-secret`) for load tests, provider toggles, and notification retries |
+## License & Copyright
+Copyright (c) 2026 Kalyani Chettupalli. All Rights Reserved.
+
+This project and its source code were created and submitted solely for technical evaluation purposes. Unauthorized copying, modification, distribution, or commercial use of this code without explicit written permission from the author is strictly prohibited.
 
